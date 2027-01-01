@@ -6,9 +6,10 @@ QR 코드 생성에만 [qrcode-generator](https://github.com/kazuhikoarase/qrcod
 ## 도구 추가하기
 
 1. `tools/_template` 폴더를 복사해 `tools/` 안에 새 폴더를 만듭니다. 예: `tools/url-encode/`
-2. 그 안의 `index.html`에서 `<title>`과 `<meta name="description">`을 바꾸고 기능을 작성합니다.
+2. 그 안의 `index.html`에서 `<title>`, `<meta name="description">`, `<meta name="category">`를 바꾸고 기능을 작성합니다.
 
-메인 화면 목록은 이 두 값을 읽어 자동으로 만들어집니다. 루트의 `index.html`은 고치지 않아도 됩니다.
+메인 화면 목록은 이 값들을 읽어 자동으로 만들어집니다. 루트의 `index.html`은 고치지 않아도 됩니다.
+새 카테고리 이름을 쓰면 묶음이 새로 생기고, 카테고리를 적지 않으면 '기타'에 들어갑니다. 표시 순서는 `scripts/build.mjs`의 `categories`에서 정합니다.
 `_`나 `.`으로 시작하는 폴더와 `index.html`이 없는 폴더는 목록에서 제외됩니다.
 
 ## 로컬에서 보기

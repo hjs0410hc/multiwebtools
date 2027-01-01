@@ -48,7 +48,7 @@ button:hover { border-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 12px 0; }
 .error { min-height: 1.6em; margin: 8px 0; color: var(--danger); }
-.tools { list-style: none; margin: 20px 0; padding: 0; border-top: 1px solid var(--line); }
+.tools { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .tools a { display: block; padding: 14px 8px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
 .tools a:hover { background: var(--panel); }
 .tools strong { display: block; color: var(--accent); }

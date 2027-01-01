@@ -1,5 +1,5 @@
 # scripts/build.mjs가 생성하는 도구 목록
-/tools.js
+/tools/list.js
 node_modules/
 .DS_Store
 Thumbs.db

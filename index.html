@@ -14,7 +14,7 @@
   <ul class="tools" id="tools"></ul>
   <p id="message" role="status"></p>
 
-  <script src="tools.js"></script>
+  <script src="tools/list.js"></script>
   <script>
     const list = document.getElementById('tools');
     const search = document.getElementById('search');
@@ -33,7 +33,7 @@
         const link = document.createElement('a');
         const title = document.createElement('strong');
         const description = document.createElement('span');
-        link.href = `${encodeURIComponent(tool.folder)}/index.html`;
+        link.href = `tools/${encodeURIComponent(tool.folder)}/index.html`;
         title.textContent = tool.title;
         description.textContent = tool.description;
         link.append(title, description);

@@ -4,7 +4,7 @@
 
 ## 도구 추가하기
 
-1. `_template` 폴더를 복사해 루트에 새 폴더를 만듭니다. 예: `url-encode/`
+1. `tools/_template` 폴더를 복사해 `tools/` 안에 새 폴더를 만듭니다. 예: `tools/url-encode/`
 2. 그 안의 `index.html`에서 `<title>`과 `<meta name="description">`을 바꾸고 기능을 작성합니다.
 
 메인 화면 목록은 이 두 값을 읽어 자동으로 만들어집니다. 루트의 `index.html`은 고치지 않아도 됩니다.

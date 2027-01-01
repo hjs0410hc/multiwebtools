@@ -1,7 +1,10 @@
 # Multi Web Tools
 
 브라우저에서 바로 쓰는 웹 도구 모음입니다. HTML, CSS, JavaScript만 사용하며 외부 서버가 필요 없습니다.
-QR 코드 생성에만 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)(MIT)를 `tools/qr-code/vendor`에 포함해 씁니다.
+다음 두 라이브러리만 각 도구의 `vendor` 폴더에 포함해 씁니다.
+
+- QR 코드 생성기: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)
+- 동영상 GIF 변환: [gifenc](https://github.com/mattdesl/gifenc) (MIT)
 
 ## 도구 추가하기
 

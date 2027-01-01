@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>동영상 GIF 변환</title>
+  <meta name="description" content="MP4, MOV 동영상에서 원하는 구간을 GIF로 바꿉니다.">
+  <meta name="category" content="생활·이미지">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>동영상 GIF 변환</h1>
+  <p class="lead">MP4, MOV 동영상에서 원하는 구간을 GIF로 바꿉니다. 동영상은 서버로 보내지 않습니다.</p>
+
+  <label for="file">동영상 파일</label>
+  <input type="file" id="file" accept="video/*,.mp4,.mov">
+  <p class="error" id="error" role="alert"></p>
+
+  <div id="editor" hidden>
+    <video id="video" controls muted playsinline style="max-width: 100%; max-height: 400px"></video>
+    <div class="row">
+      <label class="inline">시작(초) <input type="number" id="start" min="0" step="0.1"></label>
+      <button type="button" id="setStart">현재 위치를 시작으로</button>
+      <label class="inline">끝(초) <input type="number" id="end" min="0" step="0.1"></label>
+      <button type="button" id="setEnd">현재 위치를 끝으로</button>
+    </div>
+    <div class="row">
+      <label class="inline">너비
+        <select id="width">
+          <option value="240">240px</option>
+          <option value="320">320px</option>
+          <option value="480" selected>480px</option>
+          <option value="640">640px</option>
+          <option value="800">800px</option>
+          <option value="0">원본</option>
+        </select>
+      </label>
+      <label class="inline">초당 프레임
+        <select id="fps">
+          <option>5</option>
+          <option selected>10</option>
+          <option>15</option>
+          <option>20</option>
+          <option>25</option>
+        </select>
+      </label>
+      <label class="inline">색상 수
+        <select id="colors">
+          <option value="256">256색</option>
+          <option value="128">128색</option>
+          <option value="64">64색</option>
+        </select>
+      </label>
+    </div>
+    <p class="note">구간이 짧고 너비, 초당 프레임, 색상 수가 작을수록 파일이 작아집니다. GIF에는 소리가 들어가지 않습니다.</p>
+    <div class="row">
+      <button type="button" id="convert">GIF 만들기</button>
+      <button type="button" id="cancel" hidden>취소</button>
+      <progress id="progress" value="0" max="1" aria-label="변환 진행률" hidden></progress>
+      <span id="status" role="status"></span>
+    </div>
+  </div>
+
+  <div id="result" hidden>
+    <p><a id="download">GIF 저장</a> <span id="summary"></span></p>
+    <img id="preview" alt="만든 GIF 미리보기" style="max-width: 100%">
+  </div>
+
+  <script src="../../shared/tool.js"></script>
+  <script>var exports = {}; // vendor/gifenc.js가 결과를 담는 곳</script>
+  <script src="vendor/gifenc.js"></script>
+  <script src="video-to-gif.js"></script>
+  <script>
+    const video = $('video');
+    let videoUrl;
+    let gifUrl;
+    let controller;
+
+    function clearResult() {
+      if (gifUrl) URL.revokeObjectURL(gifUrl);
+      gifUrl = undefined;
+      $('result').hidden = true;
+      $('preview').removeAttribute('src');
+    }
+
+    function load() {
+      controller?.abort();
+      clearResult();
+      $('editor').hidden = true;
+      $('error').textContent = $('status').textContent = '';
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      videoUrl = undefined;
+      const file = $('file').files[0];
+      if (!file) return;
+      videoUrl = URL.createObjectURL(file);
+      video.src = videoUrl;
+    }
+
+    video.addEventListener('loadedmetadata', () => {
+      if (!video.videoWidth || !Number.isFinite(video.duration)) return showUnsupported();
+      const duration = Math.floor(video.duration * 100) / 100;
+      $('start').max = $('end').max = duration;
+      $('start').value = 0;
+      $('end').value = Math.min(10, duration);
+      $('editor').hidden = false;
+    });
+    video.addEventListener('error', () => { if (videoUrl) showUnsupported(); });
+
+    function showUnsupported() {
+      $('editor').hidden = true;
+      $('error').textContent = '이 브라우저에서 재생할 수 없는 동영상입니다. 아이폰의 HEVC나 ProRes로 찍은 MOV가 그럴 수 있습니다. H.264 MP4로 바꾸거나 다른 브라우저(Mac, 아이폰은 Safari)에서 열어 보세요.';
+    }
+
+    async function convert() {
+      const start = $('start').valueAsNumber;
+      const end = Math.min($('end').valueAsNumber, video.duration);
+      const fps = Number($('fps').value);
+      clearResult();
+      $('error').textContent = $('status').textContent = '';
+      if (!(start >= 0 && end > start)) {
+        $('error').textContent = '끝 시각은 시작 시각보다 뒤여야 하고, 둘 다 동영상 길이 안에 있어야 합니다.';
+        return;
+      }
+      if ((end - start) * fps > MAX_FRAMES) {
+        $('error').textContent = `한 번에 ${MAX_FRAMES}프레임까지 만들 수 있습니다. 구간을 줄이거나 초당 프레임을 낮추세요.`;
+        return;
+      }
+
+      const current = controller = new AbortController();
+      const name = $('file').files[0].name.replace(/\.[^.]+$/, '');
+      video.pause();
+      $('convert').disabled = true;
+      $('cancel').hidden = $('progress').hidden = false;
+      $('progress').value = 0;
+      try {
+        const gif = await videoToGif(videoUrl, {
+          start, end, fps,
+          maxWidth: Number($('width').value),
+          colors: Number($('colors').value),
+          signal: current.signal,
+          onProgress(done, total) {
+            $('progress').value = done / total;
+            $('status').textContent = `${done} / ${total} 프레임`;
+          },
+        });
+        gifUrl = URL.createObjectURL(gif.blob);
+        $('preview').src = $('download').href = gifUrl;
+        $('download').download = `${name}.gif`;
+        $('summary').textContent = `${(gif.blob.size / 1024 / 1024).toFixed(2)}MB, ${gif.width}×${gif.height}px, ${gif.frames}프레임`;
+        $('result').hidden = false;
+        $('status').textContent = '완료했습니다.';
+      } catch (error) {
+        if (current !== controller) return;
+        $('status').textContent = current.signal.aborted ? '취소했습니다.' : '';
+        if (!current.signal.aborted) $('error').textContent = '변환하지 못했습니다. 너비나 구간을 줄여 다시 시도하세요.';
+      } finally {
+        if (current === controller) {
+          $('convert').disabled = false;
+          $('cancel').hidden = $('progress').hidden = true;
+        }
+      }
+    }
+
+    $('file').addEventListener('change', load);
+    $('setStart').addEventListener('click', () => { $('start').value = video.currentTime.toFixed(2); });
+    $('setEnd').addEventListener('click', () => { $('end').value = video.currentTime.toFixed(2); });
+    $('convert').addEventListener('click', convert);
+    $('cancel').addEventListener('click', () => controller.abort());
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f7f5, #181a1b);
+  --panel: light-dark(#ffffff, #222527);
+  --text: light-dark(#1d2022, #eceeef);
+  --muted: light-dark(#5d6468, #a3abb0);
+  --line: light-dark(#d5d9dc, #3b4145);
+  --accent: light-dark(#0b6b57, #63cdb2);
+  --danger: light-dark(#b3261e, #ff9c94);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 880px;
+  padding: 32px 20px 64px;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  word-break: keep-all;
+}
+h1 { margin: 0 0 4px; font-size: 1.75rem; line-height: 1.3; }
+a { color: var(--accent); }
+.back { display: inline-block; margin-bottom: 20px; }
+.lead { margin: 0 0 24px; color: var(--muted); }
+label { display: block; margin: 16px 0 6px; font-weight: 600; }
+label.inline { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
+textarea, input[type="search"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+}
+textarea { min-height: 160px; resize: vertical; overflow-wrap: anywhere; }
+button {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 12px 0; }
+.error { min-height: 1.6em; margin: 8px 0; color: var(--danger); }
+.tools { list-style: none; margin: 20px 0; padding: 0; border-top: 1px solid var(--line); }
+.tools a { display: block; padding: 14px 8px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.tools a:hover { background: var(--panel); }
+.tools strong { display: block; color: var(--accent); }
+.tools span { color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 20px 0; }
+.stats dt { color: var(--muted); }
+.stats dd { margin: 0; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }

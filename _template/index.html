@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- title과 description이 메인 화면 목록에 그대로 표시됩니다. -->
+  <title>도구 이름</title>
+  <meta name="description" content="도구 설명 한 줄">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../index.html">← 전체 도구</a>
+  <h1>도구 이름</h1>
+  <p class="lead">도구 설명 한 줄</p>
+
+  <label for="input">입력</label>
+  <textarea id="input"></textarea>
+
+  <script>
+    const input = document.getElementById('input');
+    input.addEventListener('input', () => {
+      // 여기에 기능을 작성합니다.
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Multi Web Tools
+
+브라우저에서 바로 쓰는 웹 도구 모음입니다. 외부 라이브러리 없이 HTML, CSS, JavaScript만 사용합니다.
+
+## 도구 추가하기
+
+1. `_template` 폴더를 복사해 루트에 새 폴더를 만듭니다. 예: `url-encode/`
+2. 그 안의 `index.html`에서 `<title>`과 `<meta name="description">`을 바꾸고 기능을 작성합니다.
+
+메인 화면 목록은 이 두 값을 읽어 자동으로 만들어집니다. 루트의 `index.html`은 고치지 않아도 됩니다.
+`_`나 `.`으로 시작하는 폴더와 `index.html`이 없는 폴더는 목록에서 제외됩니다.
+
+## 로컬에서 보기
+
+Node.js가 필요합니다. 도구를 추가하거나 이름을 바꾼 뒤 목록을 다시 만듭니다.
+
+```
+node scripts/build.mjs
+```
+
+그다음 `index.html`을 브라우저로 엽니다.
+
+## 배포
+
+`main`에 푸시하면 GitHub Actions가 목록을 만들고 GitHub Pages에 배포합니다.
+처음 한 번은 저장소의 Settings → Pages에서 Source를 **GitHub Actions**로 설정해야 합니다.

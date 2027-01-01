@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>글자수 세기</title>
+  <meta name="description" content="공백 포함·제외 글자수와 단어, 줄, 바이트 수를 셉니다.">
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../index.html">← 전체 도구</a>
+  <h1>글자수 세기</h1>
+  <p class="lead">입력하는 동안 바로 계산합니다. 줄바꿈도 공백으로 셉니다.</p>
+
+  <label for="input">텍스트</label>
+  <textarea id="input"></textarea>
+  <dl class="stats">
+    <div><dt>공백 포함</dt><dd id="chars">0</dd></div>
+    <div><dt>공백 제외</dt><dd id="charsNoSpace">0</dd></div>
+    <div><dt>단어</dt><dd id="words">0</dd></div>
+    <div><dt>줄</dt><dd id="lines">0</dd></div>
+    <div><dt>바이트 (UTF-8)</dt><dd id="bytes">0</dd></div>
+  </dl>
+
+  <script src="char-count.js"></script>
+  <script>
+    const input = document.getElementById('input');
+    function update() {
+      for (const [id, value] of Object.entries(countText(input.value))) {
+        document.getElementById(id).textContent = value.toLocaleString('ko-KR');
+      }
+    }
+    input.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>

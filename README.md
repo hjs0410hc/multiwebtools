@@ -1,6 +1,7 @@
 # Multi Web Tools
 
-브라우저에서 바로 쓰는 웹 도구 모음입니다. 외부 라이브러리 없이 HTML, CSS, JavaScript만 사용합니다.
+브라우저에서 바로 쓰는 웹 도구 모음입니다. HTML, CSS, JavaScript만 사용하며 외부 서버가 필요 없습니다.
+QR 코드 생성에만 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)(MIT)를 `tools/qr-code/vendor`에 포함해 씁니다.
 
 ## 도구 추가하기
 

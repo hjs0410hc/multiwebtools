@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>줄 정렬·중복 제거</title>
+  <meta name="description" content="여러 줄의 텍스트를 정렬하고 중복된 줄과 빈 줄을 지웁니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>줄 정렬·중복 제거</h1>
+  <p class="lead">여러 줄의 텍스트를 정렬하고 중복된 줄과 빈 줄을 지웁니다.</p>
+
+  <div class="row">
+    <label class="inline">정렬
+      <select id="order">
+        <option value="none">원래 순서</option>
+        <option value="asc">오름차순</option>
+        <option value="desc">내림차순</option>
+      </select>
+    </label>
+    <label class="inline"><input type="checkbox" id="dedupe" checked> 중복 제거</label>
+    <label class="inline"><input type="checkbox" id="ignoreCase"> 중복 비교 시 대소문자 무시</label>
+    <label class="inline"><input type="checkbox" id="trim"> 줄 앞뒤 공백 제거</label>
+    <label class="inline"><input type="checkbox" id="removeEmpty"> 빈 줄 제거</label>
+  </div>
+  <p class="note">숫자는 크기순으로 정렬합니다. 예: 2 다음에 10</p>
+  <div class="columns">
+    <div><label for="input">입력</label><textarea id="input" spellcheck="false"></textarea></div>
+    <div><label for="output">결과</label><textarea id="output" readonly spellcheck="false"></textarea></div>
+  </div>
+  <div class="row">
+    <button type="button" data-copy="output">결과 복사</button>
+    <span id="status" role="status"></span>
+  </div>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="line-sort.js"></script>
+  <script>
+    function update() {
+      const text = $('input').value;
+      const options = { order: $('order').value };
+      for (const id of ['dedupe', 'ignoreCase', 'trim', 'removeEmpty']) options[id] = $(id).checked;
+      const lines = processLines(text, options);
+      $('output').value = lines.join('\n');
+      $('status').textContent = text ? `${text.split('\n').length}줄 → ${lines.length}줄` : '';
+    }
+    $('input').addEventListener('input', update);
+    document.querySelectorAll('.row select, .row input').forEach((el) => el.addEventListener('change', update));
+    update();
+  </script>
+</body>
+</html>

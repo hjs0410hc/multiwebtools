@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JWT 디코더</title>
+  <meta name="description" content="JWT의 헤더와 내용을 풀어 봅니다. 서명은 검증하지 않습니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>JWT 디코더</h1>
+  <p class="lead">JWT의 헤더와 내용을 풀어 봅니다. 서명은 검증하지 않습니다.</p>
+
+  <label for="input">JWT</label>
+  <textarea id="input" class="mono" spellcheck="false" placeholder="eyJhbGciOi..."></textarea>
+  <p class="error" id="error" role="alert"></p>
+  <h2>헤더</h2>
+  <pre class="box mono" id="header"></pre>
+  <h2>내용</h2>
+  <pre class="box mono" id="payload"></pre>
+  <dl class="values" id="times"></dl>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="jwt.js"></script>
+  <script>
+    const timeNames = { iat: '발급 시각 (iat)', nbf: '사용 시작 (nbf)', exp: '만료 시각 (exp)' };
+    function update() {
+      $('error').textContent = $('header').textContent = $('payload').textContent = '';
+      $('times').replaceChildren();
+      const token = $('input').value.trim();
+      if (!token) return;
+      let jwt;
+      try {
+        jwt = decodeJwt(token);
+      } catch {
+        $('error').textContent = '올바른 JWT가 아닙니다.';
+        return;
+      }
+      $('header').textContent = JSON.stringify(jwt.header, null, 2);
+      $('payload').textContent = JSON.stringify(jwt.payload, null, 2);
+      for (const [key, name] of Object.entries(timeNames)) {
+        const date = new Date(jwt.payload?.[key] * 1000);
+        if (typeof jwt.payload?.[key] !== 'number' || Number.isNaN(date.getTime())) continue;
+        const row = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = name;
+        dd.textContent = date.toLocaleString('ko-KR')
+          + (key === 'exp' ? (date <= new Date() ? ' (만료됨)' : ' (아직 유효한 기간)') : '');
+        row.append(dt, dd);
+        $('times').append(row);
+      }
+    }
+    $('input').addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>

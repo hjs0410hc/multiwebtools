@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>이미지 압축·변환</title>
+  <meta name="description" content="이미지의 용량과 크기를 줄이고 JPEG, WebP, PNG로 바꿉니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>이미지 압축·변환</h1>
+  <p class="lead">이미지의 용량과 크기를 줄이고 JPEG, WebP, PNG로 바꿉니다.</p>
+
+  <label for="file">이미지 파일</label>
+  <input type="file" id="file" accept="image/*">
+  <div class="row">
+    <label class="inline">형식
+      <select id="type">
+        <option value="image/jpeg">JPEG</option>
+        <option value="image/webp">WebP</option>
+        <option value="image/png">PNG</option>
+      </select>
+    </label>
+    <label class="inline">품질 <input type="range" id="quality" min="10" max="100" value="80"> <span id="qualityText"></span></label>
+    <label class="inline">최대 너비(px) <input type="number" id="maxWidth" min="1" placeholder="원본"></label>
+  </div>
+  <p class="note">PNG는 품질을 조절할 수 없습니다. JPEG는 투명한 부분이 흰색이 됩니다. 촬영 위치 같은 사진 정보는 결과에서 빠지고, 움직이는 이미지는 첫 장면만 남습니다.</p>
+  <p class="error" id="error" role="alert"></p>
+  <div id="result" hidden>
+    <p id="summary" role="status"></p>
+    <p><a id="download">변환한 이미지 저장</a></p>
+    <img id="preview" alt="변환 결과 미리보기" style="max-width: 100%">
+  </div>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="image-convert.js"></script>
+  <script>
+    let latest = 0;
+    let url;
+    const size = (bytes) => (bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)}KB` : `${(bytes / 1024 / 1024).toFixed(2)}MB`);
+
+    async function update() {
+      const run = ++latest;
+      const file = $('file').files[0];
+      const type = $('type').value;
+      $('qualityText').textContent = $('quality').value;
+      $('quality').disabled = type === 'image/png';
+      $('error').textContent = '';
+      if (!file) { $('result').hidden = true; return; }
+      try {
+        const image = await convertImage(file, type, $('quality').value / 100, $('maxWidth').valueAsNumber);
+        if (run !== latest) return;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(image.blob);
+        const change = Math.round((image.blob.size / file.size - 1) * 100);
+        $('summary').textContent = `${size(file.size)} → ${size(image.blob.size)} (${change > 0 ? '+' : ''}${change}%), ${image.width}×${image.height}px`;
+        $('preview').src = $('download').href = url;
+        $('download').download = `${file.name.replace(/\.[^.]+$/, '')}-converted.${type.split('/')[1].replace('jpeg', 'jpg')}`;
+        $('result').hidden = false;
+      } catch (error) {
+        if (run !== latest) return;
+        $('result').hidden = true;
+        $('error').textContent = error.userMessage ?? '이미지를 변환하지 못했습니다. 브라우저가 지원하지 않는 형식이거나 이미지가 너무 큽니다.';
+      }
+    }
+    $('file').addEventListener('change', update);
+    $('type').addEventListener('change', update);
+    $('maxWidth').addEventListener('change', update);
+    $('quality').addEventListener('input', () => { $('qualityText').textContent = $('quality').value; });
+    $('quality').addEventListener('change', update);
+    update();
+  </script>
+</body>
+</html>

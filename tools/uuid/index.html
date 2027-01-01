@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UUID 생성기</title>
+  <meta name="description" content="무작위 UUID(버전 4)를 한 번에 여러 개 만듭니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>UUID 생성기</h1>
+  <p class="lead">무작위 UUID(버전 4)를 한 번에 여러 개 만듭니다.</p>
+
+  <div class="row">
+    <label class="inline">개수 <input type="number" id="count" min="1" max="1000" value="5"></label>
+    <label class="inline"><input type="checkbox" id="upper"> 대문자</label>
+    <label class="inline"><input type="checkbox" id="plain"> 하이픈 제거</label>
+    <button type="button" id="generate">새로 만들기</button>
+  </div>
+  <label for="output">결과</label>
+  <textarea id="output" class="mono" readonly spellcheck="false"></textarea>
+  <div class="row"><button type="button" data-copy="output">결과 복사</button></div>
+
+  <script src="../../shared/tool.js"></script>
+  <script>
+    let uuids = [];
+    function show() {
+      let text = uuids.join('\n');
+      if ($('plain').checked) text = text.replaceAll('-', '');
+      $('output').value = $('upper').checked ? text.toUpperCase() : text;
+    }
+    function generate() {
+      const count = Math.min(1000, Math.max(1, Math.floor($('count').valueAsNumber) || 1));
+      $('count').value = count;
+      uuids = Array.from({ length: count }, () => crypto.randomUUID());
+      show();
+    }
+    $('generate').addEventListener('click', generate);
+    $('count').addEventListener('change', generate);
+    $('upper').addEventListener('change', show);
+    $('plain').addEventListener('change', show);
+    generate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>날짜 계산기</title>
+  <meta name="description" content="D-day, 며칠 뒤 날짜, 만 나이를 계산합니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>날짜 계산기</h1>
+  <p class="lead">D-day, 며칠 뒤 날짜, 만 나이를 계산합니다.</p>
+
+  <h2>D-day</h2>
+  <div class="row">
+    <label class="inline">기준일 <input type="date" id="from"></label>
+    <label class="inline">목표일 <input type="date" id="to"></label>
+  </div>
+  <dl class="values">
+    <div><dt>D-day</dt><dd id="dday"></dd></div>
+    <div><dt>날짜 차이</dt><dd id="diff"></dd></div>
+  </dl>
+
+  <h2>며칠 뒤 날짜</h2>
+  <div class="row">
+    <label class="inline">시작일 <input type="date" id="start"></label>
+    <label class="inline">더할 일수 <input type="number" id="days" value="100"></label>
+  </div>
+  <dl class="values">
+    <div><dt>더한 날짜</dt><dd id="added"></dd></div>
+    <div><dt>시작일을 1일로 세면</dt><dd id="counted"></dd></div>
+  </dl>
+  <p class="note">일수에 음수를 넣으면 이전 날짜를 구합니다. 100일 기념일처럼 첫날을 1일로 셀 때는 두 번째 줄을 보세요.</p>
+
+  <h2>만 나이</h2>
+  <div class="row">
+    <label class="inline">생년월일 <input type="date" id="birth"></label>
+    <label class="inline">기준일 <input type="date" id="ageOn"></label>
+  </div>
+  <dl class="values">
+    <div><dt>만 나이</dt><dd id="age"></dd></div>
+    <div><dt>다음 생일까지</dt><dd id="birthday"></dd></div>
+  </dl>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="date-calc.js"></script>
+  <script>
+    const format = (day) => {
+      const date = new Date(day * DAY);
+      return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('ko-KR', { dateStyle: 'full', timeZone: 'UTC' });
+    };
+    const read = (id) => parseDay($(id).value);
+
+    function update() {
+      const gap = read('to') - read('from');
+      $('dday').textContent = Number.isNaN(gap) ? '' : formatDday(gap);
+      $('diff').textContent = Number.isNaN(gap) ? '' : `${Math.abs(gap).toLocaleString('ko-KR')}일`;
+
+      const days = Math.trunc($('days').valueAsNumber);
+      $('added').textContent = format(read('start') + days);
+      $('counted').textContent = days > 0 ? format(read('start') + days - 1) : '';
+
+      const age = calculateAge($('birth').value, $('ageOn').value);
+      $('age').textContent = age ? `만 ${age.years}세` : '';
+      $('birthday').textContent = age ? (age.untilBirthday ? `${age.untilBirthday}일` : '오늘이 생일입니다') : '';
+    }
+
+    const now = new Date();
+    const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    for (const id of ['from', 'start', 'ageOn']) $(id).value = today;
+    document.querySelectorAll('input').forEach((el) => el.addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>

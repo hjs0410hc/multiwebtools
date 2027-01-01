@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>한영 타자 변환</title>
+  <meta name="description" content="한영 전환을 잊고 친 글자를 바로잡습니다. 예: dkssud → 안녕">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>한영 타자 변환</h1>
+  <p class="lead">한영 전환을 잊고 친 글자를 바로잡습니다. 예: dkssud → 안녕</p>
+
+  <div class="row">
+    <label class="inline"><input type="radio" name="mode" value="ko" checked> 영타를 한글로</label>
+    <label class="inline"><input type="radio" name="mode" value="en"> 한타를 영문으로</label>
+  </div>
+  <label for="input">입력</label>
+  <textarea id="input" spellcheck="false"></textarea>
+  <label for="output">결과</label>
+  <textarea id="output" readonly spellcheck="false"></textarea>
+  <div class="row"><button type="button" data-copy="output">결과 복사</button></div>
+  <p class="note">두벌식 자판 기준입니다.</p>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="keyboard.js"></script>
+  <script>
+    function update() {
+      const toKorean = document.querySelector('[name=mode]:checked').value === 'ko';
+      $('output').value = toKorean ? englishToKorean($('input').value) : koreanToEnglish($('input').value);
+    }
+    $('input').addEventListener('input', update);
+    document.querySelectorAll('[name=mode]').forEach((el) => el.addEventListener('change', update));
+    update();
+  </script>
+</body>
+</html>

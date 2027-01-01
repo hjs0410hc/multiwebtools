@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON 포맷터</title>
+  <meta name="description" content="JSON을 보기 좋게 정리하거나 한 줄로 줄이고 오류를 찾습니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>JSON 포맷터</h1>
+  <p class="lead">JSON을 보기 좋게 정리하거나 한 줄로 줄이고 오류를 찾습니다.</p>
+
+  <div class="row">
+    <label class="inline">형식
+      <select id="indent">
+        <option value="2">들여쓰기 2칸</option>
+        <option value="4">들여쓰기 4칸</option>
+        <option value="tab">탭</option>
+        <option value="min">한 줄로 압축</option>
+      </select>
+    </label>
+  </div>
+  <label for="input">JSON 입력</label>
+  <textarea id="input" class="mono" spellcheck="false"></textarea>
+  <p class="error" id="error" role="alert"></p>
+  <label for="output">결과</label>
+  <textarea id="output" class="mono" readonly spellcheck="false"></textarea>
+  <div class="row">
+    <button type="button" data-copy="output">결과 복사</button>
+    <span id="status" role="status"></span>
+  </div>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="json.js"></script>
+  <script>
+    const indents = { 2: '  ', 4: '    ', tab: '\t', min: '' };
+    function update() {
+      const text = $('input').value;
+      $('error').textContent = $('status').textContent = $('output').value = '';
+      if (!text.trim()) return;
+      try {
+        $('output').value = formatJson(text, indents[$('indent').value]);
+        $('status').textContent = '올바른 JSON입니다.';
+      } catch (error) {
+        $('error').textContent = `JSON 오류: ${error.message}`;
+      }
+    }
+    $('input').addEventListener('input', update);
+    $('indent').addEventListener('change', update);
+    update();
+  </script>
+</body>
+</html>

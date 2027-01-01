@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL 인코더/디코더</title>
+  <meta name="description" content="URL에 쓸 수 없는 문자를 퍼센트 인코딩으로 바꾸거나 되돌립니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>URL 인코더/디코더</h1>
+  <p class="lead">URL에 쓸 수 없는 문자를 퍼센트 인코딩으로 바꾸거나 되돌립니다.</p>
+
+  <div class="row">
+    <label class="inline"><input type="radio" name="mode" value="encode" checked> 인코딩</label>
+    <label class="inline"><input type="radio" name="mode" value="decode"> 디코딩</label>
+    <label class="inline" id="fullLabel"><input type="checkbox" id="full"> 전체 주소로 처리 (<code>:/?&amp;=#</code> 유지)</label>
+    <label class="inline" id="plusLabel" hidden><input type="checkbox" id="plus"> <code>+</code>를 공백으로 처리</label>
+  </div>
+  <label for="input">입력</label>
+  <textarea id="input" class="mono" spellcheck="false"></textarea>
+  <p class="error" id="error" role="alert"></p>
+  <label for="output">결과</label>
+  <textarea id="output" class="mono" readonly spellcheck="false"></textarea>
+  <div class="row"><button type="button" data-copy="output">결과 복사</button></div>
+
+  <script src="../../shared/tool.js"></script>
+  <script>
+    function update() {
+      const decoding = document.querySelector('[name=mode]:checked').value === 'decode';
+      const text = $('input').value;
+      $('fullLabel').hidden = decoding;
+      $('plusLabel').hidden = !decoding;
+      $('error').textContent = '';
+      try {
+        if (decoding) {
+          $('output').value = decodeURIComponent($('plus').checked ? text.replaceAll('+', ' ') : text);
+        } else {
+          $('output').value = $('full').checked ? encodeURI(text) : encodeURIComponent(text);
+        }
+      } catch {
+        $('output').value = '';
+        $('error').textContent = decoding
+          ? '잘못된 퍼센트 인코딩이 있습니다. % 뒤에는 UTF-8 바이트를 나타내는 16진수 두 자리가 와야 합니다.'
+          : '인코딩할 수 없는 문자가 있습니다.';
+      }
+    }
+    $('input').addEventListener('input', update);
+    document.querySelectorAll('.row input').forEach((el) => el.addEventListener('change', update));
+    update();
+  </script>
+</body>
+</html>

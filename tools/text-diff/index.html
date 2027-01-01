@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>두 글 비교</title>
+  <meta name="description" content="두 글을 줄 단위로 비교해 추가되고 삭제된 부분을 보여 줍니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>두 글 비교</h1>
+  <p class="lead">두 글을 줄 단위로 비교해 추가되고 삭제된 부분을 보여 줍니다.</p>
+
+  <style>
+    .diff div { min-height: 1.6em; padding: 0 6px; }
+    .diff .del { background: light-dark(#ffe1de, #4d2420); }
+    .diff .add { background: light-dark(#d9f2e1, #1c4230); }
+  </style>
+  <div class="columns">
+    <div><label for="before">원본</label><textarea id="before" spellcheck="false"></textarea></div>
+    <div><label for="after">수정본</label><textarea id="after" spellcheck="false"></textarea></div>
+  </div>
+  <div class="row">
+    <label class="inline"><input type="checkbox" id="ignoreSpace"> 공백 차이 무시</label>
+    <label class="inline"><input type="checkbox" id="ignoreCase"> 대소문자 무시</label>
+    <label class="inline"><input type="checkbox" id="onlyChanges"> 바뀐 줄만 보기</label>
+  </div>
+  <p class="error" id="error" role="alert"></p>
+  <p id="summary" role="status"></p>
+  <div class="box mono diff" id="result" hidden></div>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="diff.js"></script>
+  <script>
+    let timer;
+    function update() {
+      const before = $('before').value;
+      const after = $('after').value;
+      $('error').textContent = $('summary').textContent = '';
+      $('result').hidden = true;
+      if (!before && !after) return;
+      let rows;
+      try {
+        rows = diffLines(before, after, { ignoreSpace: $('ignoreSpace').checked, ignoreCase: $('ignoreCase').checked });
+      } catch (error) {
+        $('error').textContent = error.message;
+        return;
+      }
+      const count = (type) => rows.filter((row) => row.type === type).length;
+      const changed = count('add') + count('del');
+      $('summary').textContent = changed ? `추가 ${count('add')}줄, 삭제 ${count('del')}줄` : '차이가 없습니다.';
+      const visible = $('onlyChanges').checked ? rows.filter((row) => row.type !== 'same') : rows;
+      $('result').replaceChildren(...visible.map((row) => {
+        const line = document.createElement('div');
+        line.className = row.type;
+        line.textContent = { same: '  ', add: '+ ', del: '- ' }[row.type] + row.text;
+        return line;
+      }));
+      $('result').hidden = !visible.length;
+    }
+    for (const id of ['before', 'after']) {
+      $(id).addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 200); });
+    }
+    for (const id of ['ignoreSpace', 'ignoreCase', 'onlyChanges']) $(id).addEventListener('change', update);
+    update();
+  </script>
+</body>
+</html>

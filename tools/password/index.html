@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>비밀번호 생성기</title>
+  <meta name="description" content="안전한 난수로 비밀번호를 만듭니다. 만든 비밀번호는 저장하지 않습니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>비밀번호 생성기</h1>
+  <p class="lead">안전한 난수로 비밀번호를 만듭니다. 만든 비밀번호는 저장하지 않습니다.</p>
+
+  <div class="row">
+    <label class="inline">길이 <input type="number" id="length" min="4" max="128" value="16"></label>
+    <label class="inline">개수 <input type="number" id="count" min="1" max="100" value="5"></label>
+  </div>
+  <div class="row">
+    <label class="inline"><input type="checkbox" id="lower" checked> 소문자</label>
+    <label class="inline"><input type="checkbox" id="upper" checked> 대문자</label>
+    <label class="inline"><input type="checkbox" id="digits" checked> 숫자</label>
+    <label class="inline"><input type="checkbox" id="symbols" checked> 특수문자</label>
+    <label class="inline"><input type="checkbox" id="noAmbiguous"> 헷갈리는 글자 제외 (0 O o 1 l I |)</label>
+  </div>
+  <p class="error" id="error" role="alert"></p>
+  <label for="output">결과</label>
+  <textarea id="output" class="mono" readonly spellcheck="false"></textarea>
+  <div class="row">
+    <button type="button" id="generate">새로 만들기</button>
+    <button type="button" data-copy="output">결과 복사</button>
+  </div>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="password.js"></script>
+  <script>
+    function readNumber(id) {
+      const input = $(id);
+      const value = Math.min(input.max, Math.max(input.min, Math.floor(input.valueAsNumber) || 0));
+      input.value = value;
+      return value;
+    }
+    function generate() {
+      const sets = ['lower', 'upper', 'digits', 'symbols'].filter((id) => $(id).checked);
+      $('error').textContent = sets.length ? '' : '글자 종류를 하나 이상 고르세요.';
+      const length = readNumber('length');
+      $('output').value = sets.length
+        ? Array.from({ length: readNumber('count') }, () => createPassword(length, sets, $('noAmbiguous').checked)).join('\n')
+        : '';
+    }
+    $('generate').addEventListener('click', generate);
+    document.querySelectorAll('.row input').forEach((el) => el.addEventListener('change', generate));
+    generate();
+  </script>
+</body>
+</html>

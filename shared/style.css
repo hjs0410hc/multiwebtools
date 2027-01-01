@@ -24,7 +24,7 @@ a { color: var(--accent); }
 .lead { margin: 0 0 24px; color: var(--muted); }
 label { display: block; margin: 16px 0 6px; font-weight: 600; }
 label.inline { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
-textarea, input[type="search"] {
+textarea, select, input:not([type="radio"], [type="checkbox"], [type="range"]) {
   width: 100%;
   padding: 12px;
   border: 1px solid var(--line);
@@ -33,6 +33,7 @@ textarea, input[type="search"] {
   color: inherit;
   font: inherit;
 }
+select, .row input:not([type="radio"], [type="checkbox"], [type="range"]) { width: auto; max-width: 100%; padding: 8px 10px; }
 textarea { min-height: 160px; resize: vertical; overflow-wrap: anywhere; }
 button {
   padding: 8px 16px;
@@ -55,3 +56,24 @@ button:hover { border-color: var(--accent); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 20px 0; }
 .stats dt { color: var(--muted); }
 .stats dd { margin: 0; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.box {
+  font-family: inherit;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mono, input.mono, textarea.mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.9375rem; }
+.note { color: var(--muted); }
+h2 { margin: 32px 0 8px; font-size: 1.25rem; }
+.values { margin: 16px 0; }
+.values div { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.values dt { flex: 0 0 150px; color: var(--muted); }
+.values dd { flex: 1 1 260px; margin: 0; overflow-wrap: anywhere; }
+mark { border-radius: 2px; background: light-dark(#ffe08a, #6b5400); color: inherit; }
+[hidden] { display: none !important; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 20px; }

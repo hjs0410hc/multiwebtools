@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>정규식 테스터</title>
+  <meta name="description" content="JavaScript 정규식이 텍스트의 어디와 일치하는지 확인합니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>정규식 테스터</h1>
+  <p class="lead">JavaScript 정규식이 텍스트의 어디와 일치하는지 확인합니다.</p>
+
+  <div class="row">
+    <label class="inline">정규식 <input id="pattern" class="mono" size="40" spellcheck="false" autocomplete="off" value="(\w+)@(\w+\.\w+)"></label>
+    <label class="inline">플래그 <input id="flags" class="mono" spellcheck="false" autocomplete="off" size="6" value="g"></label>
+  </div>
+  <p class="note">g 전체 찾기, i 대소문자 무시, m 줄마다 ^와 $, s 줄바꿈도 . 에 포함, u 유니코드</p>
+  <label for="input">텍스트</label>
+  <textarea id="input" spellcheck="false">문의: help@example.com, admin@example.org</textarea>
+  <p class="error" id="error" role="alert"></p>
+  <h2>일치한 부분 <span id="count"></span></h2>
+  <pre class="box" id="preview"></pre>
+  <dl class="values" id="matches"></dl>
+  <label for="replacement">바꿀 내용 (<code>$1</code>, <code>$&amp;</code> 사용 가능)</label>
+  <input id="replacement" class="mono" spellcheck="false" autocomplete="off">
+  <label for="replaced">바꾼 결과</label>
+  <textarea id="replaced" readonly spellcheck="false"></textarea>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="regex.js"></script>
+  <script>
+    // 끝나지 않는 정규식이 화면을 멈추지 않도록 워커에서 실행하고 1초가 지나면 중단합니다.
+    const source = `${runRegex}; onmessage = (e) => {
+      try { postMessage(runRegex(e.data)); } catch (error) { postMessage({ error: error.message }); }
+    };`;
+    const workerUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+    let worker;
+    let timer;
+
+    function update() {
+      worker?.terminate();
+      clearTimeout(timer);
+      if (!$('pattern').value) return show({ matches: [], replaced: $('input').value });
+      worker = new Worker(workerUrl);
+      timer = setTimeout(() => {
+        worker.terminate();
+        show({ error: '1초 안에 끝나지 않아 중단했습니다. 중첩된 반복이 있는지 확인하세요.' });
+      }, 1000);
+      worker.onmessage = (event) => {
+        clearTimeout(timer);
+        worker.terminate();
+        show(event.data);
+      };
+      worker.postMessage({
+        pattern: $('pattern').value,
+        flags: $('flags').value.trim(),
+        text: $('input').value,
+        replacement: $('replacement').value,
+      });
+    }
+
+    function show({ error = '', matches = [], truncated = false, replaced = '' }) {
+      const text = $('input').value;
+      $('error').textContent = error;
+      $('count').textContent = error ? '' : `${matches.length}개${truncated ? ' (처음 1,000개만 찾음)' : ''}${matches.length > 100 ? ', 아래 목록은 100개까지' : ''}`;
+      $('replaced').value = replaced;
+
+      const preview = [];
+      let end = 0;
+      for (const match of matches) {
+        const mark = document.createElement('mark');
+        mark.textContent = match.text;
+        preview.push(text.slice(end, match.index), mark);
+        end = match.index + match.text.length;
+      }
+      $('preview').replaceChildren(...preview, text.slice(end));
+
+      $('matches').replaceChildren(...matches.slice(0, 100).map((match, i) => {
+        const row = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = `${i + 1}번째 (위치 ${match.index})`;
+        dd.textContent = [match.text || '(빈 문자열)',
+          ...match.groups.map(([name, value]) => `${name}: ${value ?? '(없음)'}`)].join('  |  ');
+        row.append(dt, dd);
+        return row;
+      }));
+    }
+    ['pattern', 'flags', 'input', 'replacement'].forEach((id) => $(id).addEventListener('input', update));
+    update();
+  </script>
+</body>
+</html>

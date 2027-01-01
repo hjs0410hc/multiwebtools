@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR 코드 생성기</title>
+  <meta name="description" content="주소나 텍스트를 QR 코드로 만들어 PNG로 저장합니다.">
+  <link rel="stylesheet" href="../../shared/style.css">
+</head>
+<body>
+  <a class="back" href="../../index.html">← 전체 도구</a>
+  <h1>QR 코드 생성기</h1>
+  <p class="lead">주소나 텍스트를 QR 코드로 만들어 PNG로 저장합니다.</p>
+
+  <label for="input">주소 또는 텍스트</label>
+  <textarea id="input" spellcheck="false">https://tools.thxx.xyz/</textarea>
+  <div class="row">
+    <label class="inline">크기
+      <select id="size">
+        <option value="256">작게 (약 256px)</option>
+        <option value="512" selected>보통 (약 512px)</option>
+        <option value="1024">크게 (약 1024px)</option>
+      </select>
+    </label>
+    <label class="inline">오류 복원
+      <select id="level">
+        <option value="L">낮음 (7%)</option>
+        <option value="M" selected>보통 (15%)</option>
+        <option value="Q">높음 (25%)</option>
+        <option value="H">최고 (30%)</option>
+      </select>
+    </label>
+  </div>
+  <p class="error" id="error" role="alert"></p>
+  <canvas id="canvas" role="img" aria-label="생성된 QR 코드" style="max-width: min(100%, 320px)"></canvas>
+  <div class="row"><button type="button" id="download">PNG로 저장</button></div>
+
+  <script src="../../shared/tool.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="qr-code.js"></script>
+  <script>
+    function update() {
+      const text = $('input').value;
+      let ready = false;
+      $('error').textContent = '';
+      if (text) {
+        try {
+          drawQr($('canvas'), text, $('level').value, Number($('size').value));
+          ready = true;
+        } catch {
+          $('error').textContent = '내용이 너무 깁니다. 글을 줄이거나 오류 복원을 낮추세요.';
+        }
+      }
+      $('canvas').hidden = !ready;
+      $('download').disabled = !ready;
+    }
+    $('input').addEventListener('input', update);
+    $('size').addEventListener('change', update);
+    $('level').addEventListener('change', update);
+    $('download').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.href = $('canvas').toDataURL('image/png');
+      link.download = 'qr-code.png';
+      link.click();
+    });
+    update();
+  </script>
+</body>
+</html>
